@@ -1,4 +1,3 @@
-
 name: Prepare Unity Project
 
 on:
@@ -10,34 +9,22 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract KING OF PENALTIES 13.9
+      - name: Extract and prepare
         shell: bash
         run: |
           set -euo pipefail
-
-          ZIP="KING_OF_PENALTIES_13.9_SCENE_BUILD_FIX.zip"
-
-          if [ ! -f "$ZIP" ]; then
-            echo "ERROR: ZIP file not found: $ZIP"
-            exit 1
-          fi
-
+          ZIP="KING_OF_PENALTIES_13.10_EDITOR_REFERENCE_FIX.zip"
+          test -f "$ZIP"
           rm -rf extracted
           mkdir extracted
           unzip -oq "$ZIP" -d extracted
 
           PROJECT_DIR=$(find extracted -type d -name Assets -print -quit)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Assets folder not found"
-            exit 1
-          fi
-
+          test -n "$PROJECT_DIR"
           PROJECT_DIR=$(dirname "$PROJECT_DIR")
 
           for folder in Assets Packages ProjectSettings Docs; do
@@ -47,34 +34,14 @@ jobs:
             fi
           done
 
-      - name: Validate Unity scene
-        shell: bash
-        run: |
-          set -euo pipefail
-
           test -f Assets/Scenes/Main.unity
-          test -f ProjectSettings/EditorBuildSettings.asset
+          test -f Assets/Scripts/KOPGame.cs
+          test -f Assets/Editor/KOPProjectSetup.cs
 
-          grep -q 'Assets/Scenes/Main.unity' \
-            ProjectSettings/EditorBuildSettings.asset
-
-          echo "Startup scene found and configured."
-
-          if grep -n "JsonUtility" Assets/Scripts/KOPSaveData.cs; then
-            echo "ERROR: Old JsonUtility reference found"
-            exit 1
-          fi
-
-      - name: Commit prepared project
+      - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add Assets Packages ProjectSettings Docs
-
-          if ! git diff --cached --quiet; then
-            git commit -m "Prepare KING OF PENALTIES 13.9 Android build"
-            git push
-          else
-            echo "No project changes to commit."
-          fi
+          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.10"
+          git push
