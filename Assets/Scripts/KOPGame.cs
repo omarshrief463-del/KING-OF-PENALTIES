@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using System.Collections;
+using System;
 
 public class KOPGame : MonoBehaviour
 {
@@ -31,13 +32,60 @@ public class KOPGame : MonoBehaviour
     Camera cam;
     Canvas canvas;
 
+    private static KOPGame instance;
+    private string startupError;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureRuntimeGameExists()
+    {
+        if (UnityEngine.Object.FindObjectOfType<KOPGame>() == null)
+        {
+            var runtime = new GameObject("KOP Game Runtime (Auto)");
+            runtime.AddComponent<KOPGame>();
+        }
+    }
+
+    void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        instance = this;
+    }
+
     void Start()
     {
-        KOPSave.Load();
-        Application.targetFrameRate = 60;
-        BuildStadium();
-        BuildCanvas();
-        ShowHome();
+        try
+        {
+            KOPSave.Load();
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            BuildStadium();
+            BuildCanvas();
+            ShowHome();
+            Debug.Log("KOP 13.12: Startup completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            startupError = ex.ToString();
+            Debug.LogException(ex);
+        }
+    }
+
+    void OnGUI()
+    {
+        if (string.IsNullOrEmpty(startupError)) return;
+        GUI.color = new Color(0.035f, 0.06f, 0.09f, 0.97f);
+        GUI.Box(new Rect(12, 12, Screen.width - 24, Screen.height - 24), GUIContent.none);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(28, 30, Screen.width - 56, 60),
+            "KING OF PENALTIES - STARTUP ERROR",
+            new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter });
+        GUI.Label(new Rect(28, 100, Screen.width - 56, Screen.height - 130),
+            startupError,
+            new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, alignment = TextAnchor.UpperLeft });
     }
 
     void BuildStadium()
@@ -83,13 +131,34 @@ public class KOPGame : MonoBehaviour
         b.GetComponent<SphereCollider>().material=mat;
         cam=Camera.main;
         if(!cam) cam=new GameObject("Main Camera").AddComponent<Camera>();
-        cam.tag="MainCamera"; cam.transform.position=new Vector3(0,5.1f,-18.2f); cam.transform.rotation=Quaternion.Euler(12.5f,0,0); cam.fieldOfView=52;
+        cam.tag = "MainCamera";
+        cam.enabled = true;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(.025f, .055f, .09f, 1f);
+        cam.nearClipPlane = .1f;
+        cam.farClipPlane = 250f;
+        cam.cullingMask = ~0;
+        cam.transform.position = new Vector3(0, 5.1f, -18.2f);
+        cam.transform.rotation = Quaternion.Euler(12.5f, 0, 0);
+        cam.fieldOfView = 52;
       }
 
     GameObject Make(string n,PrimitiveType type,Vector3 pos,Vector3 scale,Color color)
     {
         var go=GameObject.CreatePrimitive(type); go.name=n; go.transform.position=pos; go.transform.localScale=scale;
-        var r=go.GetComponent<Renderer>(); if(r){var m=new Material(Shader.Find("Standard"));m.color=color;r.material=m;}
+        var r = go.GetComponent<Renderer>();
+        if (r)
+        {
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader != null)
+            {
+                var m = new Material(shader);
+                m.color = color;
+                r.material = m;
+            }
+        }
         return go;
     }
 
@@ -132,7 +201,7 @@ public class KOPGame : MonoBehaviour
     {
         screen=ScreenMode.Home;inFlight=false;matchFinished=false;ballBody.isKinematic=true;
         cam.transform.position=new Vector3(0,6.1f,-19.5f);cam.transform.rotation=Quaternion.Euler(15,0,0);
-        title.text="KING OF PENALTIES 13.11";
+        title.text="KING OF PENALTIES 13.12";
         subtitle.text="UNITY 3D  •  ANDROID READY";
         score.text="مرحباً "+KOPSave.Data.playerName+"  |  المستوى "+KOPSave.Data.careerLevel;
         feedback.text="استعد لتحدي ركلات الترجيح";
@@ -262,7 +331,7 @@ public class KOPGame : MonoBehaviour
         keeperReactionDelay=difficulty==0?.34f:difficulty==1?.23f:.13f;
         keeperSpeed=difficulty==0?2.1f:difficulty==1?2.9f:4.0f;
         ResetBall();
-        title.text=matchMode==MatchMode.Quick?"QUICK SHOOTOUT  •  13.11":matchMode==MatchMode.Cup?"PENALTY CUP  •  13.11":"FREE TRAINING  •  13.11";
+        title.text=matchMode==MatchMode.Quick?"QUICK SHOOTOUT  •  13.12":matchMode==MatchMode.Cup?"PENALTY CUP  •  13.12":"FREE TRAINING  •  13.12";
         if(matchMode==MatchMode.Cup) subtitle.text="الجولة "+cupRound+" من 3";
         subtitle.text=matchMode==MatchMode.Training?"تدريب مفتوح – جرّب زوايا مختلفة":"اختر زاوية المرمى باللمس";
         score.text=matchMode==MatchMode.Training?"أهداف التدريب: 0":"أهداف المباراة 0 / 5";
