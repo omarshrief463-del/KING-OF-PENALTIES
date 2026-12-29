@@ -25,7 +25,7 @@ public static class KOPAndroidBuild
 
         string folder = Path.GetFullPath("Builds/Android");
         Directory.CreateDirectory(folder);
-        string apk = Path.Combine(folder, "KING_OF_PENALTIES_13.6.apk");
+        string apk = Path.Combine(folder, "KING_OF_PENALTIES_13.7.apk");
         BuildPlayerOptions options = new BuildPlayerOptions
         {
             scenes = scenes,

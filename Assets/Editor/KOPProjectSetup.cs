@@ -27,7 +27,7 @@ public static class KOPProjectSetup
         EditorBuildSettings.scenes=scenes;
         PlayerSettings.productName="KING OF PENALTIES";
         PlayerSettings.companyName="Original Studio";
-        PlayerSettings.bundleVersion="13.6";
+        PlayerSettings.bundleVersion="13.7";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
