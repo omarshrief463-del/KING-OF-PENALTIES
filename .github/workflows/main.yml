@@ -1,63 +1,33 @@
-
-name: Prepare Unity Project
+name: KING OF PENALTIES Android Build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  extract:
+  build-android:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Project
         uses: actions/checkout@v4
 
-      - name: Extract Unity project
-        shell: bash
-        run: |
-          set -euo pipefail
+      - name: Build Unity Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildMethod: KOPAndroidBuild.BuildAPK
 
-          ZIP="KING_OF_PENALTIES_13.12_FIXED.zip
-"
-
-          if [ ! -f "$ZIP" ]; then
-            echo "ERROR: ZIP file not found: $ZIP"
-            exit 1
-          fi
-
-          rm -rf extracted
-          mkdir -p extracted
-          unzip -oq "$ZIP" -d extracted
-
-          PROJECT_DIR=$(find extracted -type d -name Assets -printf '%h\n' | head -n 1)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Unity Assets folder not found"
-            exit 1
-          fi
-
-          for folder in Assets Packages ProjectSettings Docs; do
-            if [ -d "$PROJECT_DIR/$folder" ]; then
-              rm -rf "$folder"
-              cp -a "$PROJECT_DIR/$folder" "$folder"
-            fi
-          done
-
-          if grep -n "JsonUtility" Assets/Scripts/KOPSaveData.cs; then
-            echo "ERROR: Old JsonUtility code still exists"
-            exit 1
-          fi
-
-          echo "Unity project files prepared successfully."
-
-      - name: Commit updated project
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add Assets Packages ProjectSettings Docs
-          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.12"
-          git push
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KING-OF-PENALTIES-ANDROID
+          path: Builds/Android/*.apk
+          if-no-files-found: error
