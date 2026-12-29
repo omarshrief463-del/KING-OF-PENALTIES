@@ -117,7 +117,7 @@ public class KOPGame : MonoBehaviour
           for(int i=0;i<31;i++)
           {
             float x=-12.5f+i*.83f;
-            var c=new Color(Random.Range(.18f,.95f),Random.Range(.18f,.95f),Random.Range(.18f,.95f));
+            var c=new Color(UnityEngine.Random.Range(.18f,.95f),UnityEngine.Random.Range(.18f,.95f),UnityEngine.Random.Range(.18f,.95f));
             Make("Crowd",PrimitiveType.Sphere,new Vector3(x,2.0f+row*.48f,13.1f+row*.12f),new Vector3(.19f,.24f,.19f),c);
           }
         Make("Stand",PrimitiveType.Cube,new Vector3(0,3.25f,14.2f),new Vector3(27,5.2f,1.1f),new Color(.055f,.075f,.12f));
@@ -181,7 +181,7 @@ public class KOPGame : MonoBehaviour
         var go=new GameObject("Label",typeof(RectTransform),typeof(Text));
         go.transform.SetParent(canvas.transform,false);
         var rt=go.GetComponent<RectTransform>(); rt.anchorMin=rt.anchorMax=new Vector2(.5f,1);rt.anchoredPosition=pos;rt.sizeDelta=dimensions;
-        var t=go.GetComponent<Text>();t.text=value;t.font=Resources.GetBuiltinResource<Font>("Arial.ttf");t.fontSize=size;t.color=Color.white;t.alignment=anchor;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;
+        var t=go.GetComponent<Text>();t.text=value;t.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");t.fontSize=size;t.color=Color.white;t.alignment=anchor;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;
         return t;
     }
 
