@@ -16,23 +16,43 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract Unity project
+        shell: bash
         run: |
-          unzip -q KING_OF_PENALTIES_13.6_ANDROID_BUILD_READY.zip -d extracted
+          set -euo pipefail
 
-          PROJECT_FILE="$(find extracted -type f -path '*/Assets/Scripts/KOPGame.cs' -print -quit)"
+          ZIP="KING_OF_PENALTIES_13.7_PHYSICS_MODULE_FIX.zip"
 
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "Unity project files not found"
+          if [ ! -f "$ZIP" ]; then
+            echo "ZIP file not found: $ZIP"
             exit 1
           fi
 
-          PROJECT_DIR="${PROJECT_FILE%/Assets/Scripts/KOPGame.cs}"
-          cp -a "$PROJECT_DIR"/. .
+          rm -rf extracted
+          mkdir -p extracted
+          unzip -oq "$ZIP" -d extracted
 
-      - name: Save extracted project
+          PROJECT_DIR=$(find extracted -type f -name '*.csproj' -printf '%h\n' | head -n 1 || true)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            PROJECT_DIR=$(find extracted -type d -name Assets -printf '%h\n' | head -n 1)
+          fi
+
+          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/Assets" ]; then
+            echo "Unity project folder not found"
+            exit 1
+          fi
+
+          for folder in Assets Packages ProjectSettings Docs; do
+            if [ -d "$PROJECT_DIR/$folder" ]; then
+              mkdir -p "$folder"
+              cp -a "$PROJECT_DIR/$folder/." "$folder/"
+            fi
+          done
+
+      - name: Save updated project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "Extract Unity project files"
+          git add Assets Packages ProjectSettings Docs
+          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.7"
           git push
