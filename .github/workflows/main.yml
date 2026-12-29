@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="KING_OF_PENALTIES_13.8_SAVE_COMPILER_FIX.zip"
+          ZIP="KING_OF_PENALTIES_13.12_SAVE_COMPILER_FIX.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "ERROR: ZIP file not found: $ZIP"
@@ -58,5 +58,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add Assets Packages ProjectSettings Docs
-          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.8"
+          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.12"
           git push
