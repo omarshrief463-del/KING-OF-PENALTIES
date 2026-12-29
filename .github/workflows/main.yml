@@ -7,25 +7,37 @@ permissions:
   contents: write
 
 jobs:
-  prepare:
+  extract:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract and prepare
+      - name: Extract Unity project
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="KING_OF_PENALTIES_13.10_EDITOR_REFERENCE_FIX.zip"
-          test -f "$ZIP"
+
+          ZIP="KING_OF_PENALTIES_13.11_STARTUP_SCENE_FIX.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: ZIP not found: $ZIP"
+            exit 1
+          fi
+
           rm -rf extracted
-          mkdir extracted
+          mkdir -p extracted
           unzip -oq "$ZIP" -d extracted
 
-          PROJECT_DIR=$(find extracted -type d -name Assets -print -quit)
-          test -n "$PROJECT_DIR"
-          PROJECT_DIR=$(dirname "$PROJECT_DIR")
+          ASSETS_DIR=$(find extracted -type d -name Assets -print -quit)
+
+          if [ -z "$ASSETS_DIR" ]; then
+            echo "ERROR: Assets folder not found"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$ASSETS_DIR")
 
           for folder in Assets Packages ProjectSettings Docs; do
             if [ -d "$PROJECT_DIR/$folder" ]; then
@@ -34,14 +46,28 @@ jobs:
             fi
           done
 
-          test -f Assets/Scenes/Main.unity
-          test -f Assets/Scripts/KOPGame.cs
-          test -f Assets/Editor/KOPProjectSetup.cs
+          rm -rf extracted
 
-      - name: Commit
+          test -f Assets/Scripts/KOPSaveData.cs
+          echo "Unity project prepared successfully"
+
+      - name: Commit updated project
+        shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Assets Packages ProjectSettings Docs
-          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.10"
-          git push
+
+          git add -A Assets Packages ProjectSettings
+
+          if [ -d Docs ]; then
+            git add -A Docs
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Prepare KING OF PENALTIES 13.11"
+            git push
+          else
+            echo "No project changes detected"
+          fi
