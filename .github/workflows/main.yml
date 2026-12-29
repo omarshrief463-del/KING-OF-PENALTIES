@@ -1,4 +1,3 @@
-
 name: Prepare Unity Project
 
 on:
@@ -12,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract Unity project
@@ -20,27 +19,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="KING_OF_PENALTIES_13.7_PHYSICS_MODULE_FIX.zip"
+          ZIP="KING_OF_PENALTIES_13.8_SAVE_COMPILER_FIX.zip"
 
-          if [ ! -f "$ZIP" ]; then
+          test -f "$ZIP" || {
             echo "ZIP file not found: $ZIP"
             exit 1
-          fi
+          }
 
           rm -rf extracted
-          mkdir -p extracted
+          mkdir extracted
           unzip -oq "$ZIP" -d extracted
 
-          PROJECT_DIR=$(find extracted -type f -name '*.csproj' -printf '%h\n' | head -n 1 || true)
+          PROJECT_DIR=$(find extracted -type d -name Assets -print -quit | xargs dirname)
 
-          if [ -z "$PROJECT_DIR" ]; then
-            PROJECT_DIR=$(find extracted -type d -name Assets -printf '%h\n' | head -n 1)
-          fi
-
-          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/Assets" ]; then
-            echo "Unity project folder not found"
+          test -d "$PROJECT_DIR/Assets/Scripts" || {
+            echo "Unity Assets folder not found"
             exit 1
-          fi
+          }
 
           for folder in Assets Packages ProjectSettings Docs; do
             if [ -d "$PROJECT_DIR/$folder" ]; then
@@ -49,10 +44,16 @@ jobs:
             fi
           done
 
-      - name: Save updated project
+          echo "Checking save script..."
+          grep -n "JsonUtility" Assets/Scripts/KOPSaveData.cs && {
+            echo "Old JsonUtility reference still exists"
+            exit 1
+          } || true
+
+      - name: Commit prepared project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Assets Packages ProjectSettings Docs
-          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.7"
+          git diff --cached --quiet || git commit -m "Prepare KING OF PENALTIES 13.8"
           git push
