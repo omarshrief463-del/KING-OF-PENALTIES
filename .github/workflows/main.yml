@@ -19,10 +19,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="KING_OF_PENALTIES_13.11_STARTUP_SCENE_FIX.zip"
+          ZIP="KING_OF_PENALTIES_13.12_ANDROID_STARTUP_COMPAT_FIX.zip"
 
           if [ ! -f "$ZIP" ]; then
-            echo "ERROR: ZIP not found: $ZIP"
+            echo "ERROR: ZIP file not found: $ZIP"
             exit 1
           fi
 
@@ -30,14 +30,12 @@ jobs:
           mkdir -p extracted
           unzip -oq "$ZIP" -d extracted
 
-          ASSETS_DIR=$(find extracted -type d -name Assets -print -quit)
+          PROJECT_DIR=$(find extracted -type d -name Assets -print -quit | xargs dirname)
 
-          if [ -z "$ASSETS_DIR" ]; then
-            echo "ERROR: Assets folder not found"
+          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/Assets" ]; then
+            echo "ERROR: Unity Assets folder not found"
             exit 1
           fi
-
-          PROJECT_DIR=$(dirname "$ASSETS_DIR")
 
           for folder in Assets Packages ProjectSettings Docs; do
             if [ -d "$PROJECT_DIR/$folder" ]; then
@@ -46,28 +44,23 @@ jobs:
             fi
           done
 
-          rm -rf extracted
+          if [ ! -f "Assets/Scripts/KOPSaveData.cs" ]; then
+            echo "ERROR: KOPSaveData.cs is missing"
+            exit 1
+          fi
 
-          test -f Assets/Scripts/KOPSaveData.cs
-          echo "Unity project prepared successfully"
+          echo "Unity project files copied successfully."
 
       - name: Commit updated project
-        shell: bash
         run: |
-          set -euo pipefail
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -A Assets Packages ProjectSettings
+          git add -A Assets Packages ProjectSettings Docs
 
-          if [ -d Docs ]; then
-            git add -A Docs
-          fi
-
-          if ! git diff --cached --quiet; then
-            git commit -m "Prepare KING OF PENALTIES 13.11"
-            git push
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
           else
-            echo "No project changes detected"
+            git commit -m "Update KING OF PENALTIES 13.12"
+            git push
           fi
