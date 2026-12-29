@@ -20,7 +20,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="KING_OF_PENALTIES_13.12_FIXED.zip"
+          ZIP="KING_OF_PENALTIES_13.12_FIXED_2.zip
+"
 
           if [ ! -f "$ZIP" ]; then
             echo "ERROR: ZIP file not found: $ZIP"
