@@ -32,15 +32,38 @@ public class KOPSaveData
 
 public static class KOPSave
 {
-    const string Key = "KOP_13_SAVE";
+    const string Key = "KOP_13_SAVE_";
     public static KOPSaveData Data { get; private set; }
 
     public static void Load()
     {
         if (Data != null) return;
-        string json = PlayerPrefs.GetString(Key, "");
-        Data = string.IsNullOrEmpty(json) ? new KOPSaveData() : JsonUtility.FromJson<KOPSaveData>(json);
-        if (Data == null) Data = new KOPSaveData();
+        Data = new KOPSaveData();
+        Data.schemaVersion = PlayerPrefs.GetInt(Key + "schemaVersion", Data.schemaVersion);
+        Data.coins = PlayerPrefs.GetInt(Key + "coins", Data.coins);
+        Data.careerLevel = PlayerPrefs.GetInt(Key + "careerLevel", Data.careerLevel);
+        Data.careerXP = PlayerPrefs.GetInt(Key + "careerXP", Data.careerXP);
+        Data.totalShots = PlayerPrefs.GetInt(Key + "totalShots", Data.totalShots);
+        Data.totalGoals = PlayerPrefs.GetInt(Key + "totalGoals", Data.totalGoals);
+        Data.streak = PlayerPrefs.GetInt(Key + "streak", Data.streak);
+        Data.bestStreak = PlayerPrefs.GetInt(Key + "bestStreak", Data.bestStreak);
+        Data.selectedKit = PlayerPrefs.GetInt(Key + "selectedKit", Data.selectedKit);
+        Data.selectedStadium = PlayerPrefs.GetInt(Key + "selectedStadium", Data.selectedStadium);
+        Data.shotPowerLevel = PlayerPrefs.GetInt(Key + "shotPowerLevel", Data.shotPowerLevel);
+        Data.shotAccuracyLevel = PlayerPrefs.GetInt(Key + "shotAccuracyLevel", Data.shotAccuracyLevel);
+        Data.composureLevel = PlayerPrefs.GetInt(Key + "composureLevel", Data.composureLevel);
+        Data.careerMatches = PlayerPrefs.GetInt(Key + "careerMatches", Data.careerMatches);
+        Data.completedMatches = PlayerPrefs.GetInt(Key + "completedMatches", Data.completedMatches);
+        Data.cupWins = PlayerPrefs.GetInt(Key + "cupWins", Data.cupWins);
+        Data.trainingShots = PlayerPrefs.GetInt(Key + "trainingShots", Data.trainingShots);
+        Data.goalkeeperDifficulty = PlayerPrefs.GetInt(Key + "goalkeeperDifficulty", Data.goalkeeperDifficulty);
+        Data.selectedTeam = PlayerPrefs.GetInt(Key + "selectedTeam", Data.selectedTeam);
+        Data.cleanGoals = PlayerPrefs.GetInt(Key + "cleanGoals", Data.cleanGoals);
+        Data.musicVolume = PlayerPrefs.GetFloat(Key + "musicVolume", Data.musicVolume);
+        Data.sfxVolume = PlayerPrefs.GetFloat(Key + "sfxVolume", Data.sfxVolume);
+        Data.vibration = PlayerPrefs.GetInt(Key + "vibration", Data.vibration ? 1 : 0) != 0;
+        Data.playerName = PlayerPrefs.GetString(Key + "playerName", Data.playerName);
+
         Data.coins = Mathf.Max(0, Data.coins);
         Data.careerLevel = Mathf.Max(1, Data.careerLevel);
         Data.careerXP = Mathf.Max(0, Data.careerXP);
@@ -57,7 +80,30 @@ public static class KOPSave
     public static void Store()
     {
         if (Data == null) Data = new KOPSaveData();
-        PlayerPrefs.SetString(Key, JsonUtility.ToJson(Data));
+        PlayerPrefs.SetInt(Key + "schemaVersion", Data.schemaVersion);
+        PlayerPrefs.SetInt(Key + "coins", Data.coins);
+        PlayerPrefs.SetInt(Key + "careerLevel", Data.careerLevel);
+        PlayerPrefs.SetInt(Key + "careerXP", Data.careerXP);
+        PlayerPrefs.SetInt(Key + "totalShots", Data.totalShots);
+        PlayerPrefs.SetInt(Key + "totalGoals", Data.totalGoals);
+        PlayerPrefs.SetInt(Key + "streak", Data.streak);
+        PlayerPrefs.SetInt(Key + "bestStreak", Data.bestStreak);
+        PlayerPrefs.SetInt(Key + "selectedKit", Data.selectedKit);
+        PlayerPrefs.SetInt(Key + "selectedStadium", Data.selectedStadium);
+        PlayerPrefs.SetInt(Key + "shotPowerLevel", Data.shotPowerLevel);
+        PlayerPrefs.SetInt(Key + "shotAccuracyLevel", Data.shotAccuracyLevel);
+        PlayerPrefs.SetInt(Key + "composureLevel", Data.composureLevel);
+        PlayerPrefs.SetInt(Key + "careerMatches", Data.careerMatches);
+        PlayerPrefs.SetInt(Key + "completedMatches", Data.completedMatches);
+        PlayerPrefs.SetInt(Key + "cupWins", Data.cupWins);
+        PlayerPrefs.SetInt(Key + "trainingShots", Data.trainingShots);
+        PlayerPrefs.SetInt(Key + "goalkeeperDifficulty", Data.goalkeeperDifficulty);
+        PlayerPrefs.SetInt(Key + "selectedTeam", Data.selectedTeam);
+        PlayerPrefs.SetInt(Key + "cleanGoals", Data.cleanGoals);
+        PlayerPrefs.SetFloat(Key + "musicVolume", Data.musicVolume);
+        PlayerPrefs.SetFloat(Key + "sfxVolume", Data.sfxVolume);
+        PlayerPrefs.SetInt(Key + "vibration", Data.vibration ? 1 : 0);
+        PlayerPrefs.SetString(Key + "playerName", Data.playerName ?? "PLAYER");
         PlayerPrefs.Save();
     }
 
@@ -84,11 +130,11 @@ public static class KOPSave
         if (level >= 10) return false;
         int cost = UpgradeCost(level);
         if (Data.coins < cost) return false;
+        if (skill != "power" && skill != "accuracy" && skill != "composure") return false;
         Data.coins -= cost;
         if (skill == "power") Data.shotPowerLevel++;
         else if (skill == "accuracy") Data.shotAccuracyLevel++;
         else if (skill == "composure") Data.composureLevel++;
-        else return false;
         Store();
         return true;
     }
