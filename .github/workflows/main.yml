@@ -1,66 +1,25 @@
-name: Prepare Unity Project
+name: Build APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  extract:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Extract Unity project
-        shell: bash
-        run: |
-          set -euo pipefail
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
 
-          ZIP="KING_OF_PENALTIES_13.12_ANDROID_STARTUP_COMPAT_FIX.zip"
-
-          if [ ! -f "$ZIP" ]; then
-            echo "ERROR: ZIP file not found: $ZIP"
-            exit 1
-          fi
-
-          rm -rf extracted
-          mkdir -p extracted
-          unzip -oq "$ZIP" -d extracted
-
-          PROJECT_DIR=$(find extracted -type d -name Assets -print -quit | xargs dirname)
-
-          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/Assets" ]; then
-            echo "ERROR: Unity Assets folder not found"
-            exit 1
-          fi
-
-          for folder in Assets Packages ProjectSettings Docs; do
-            if [ -d "$PROJECT_DIR/$folder" ]; then
-              mkdir -p "$folder"
-              cp -a "$PROJECT_DIR/$folder/." "$folder/"
-            fi
-          done
-
-          if [ ! -f "Assets/Scripts/KOPSaveData.cs" ]; then
-            echo "ERROR: KOPSaveData.cs is missing"
-            exit 1
-          fi
-
-          echo "Unity project files copied successfully."
-
-      - name: Commit updated project
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add -A Assets Packages ProjectSettings Docs
-
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "Update KING OF PENALTIES 13.12"
-            git push
-          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KOP-APK
+          path: build/Android
