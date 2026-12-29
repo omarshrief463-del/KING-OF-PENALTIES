@@ -132,7 +132,7 @@ public class KOPGame : MonoBehaviour
     {
         screen=ScreenMode.Home;inFlight=false;matchFinished=false;ballBody.isKinematic=true;
         cam.transform.position=new Vector3(0,6.1f,-19.5f);cam.transform.rotation=Quaternion.Euler(15,0,0);
-        title.text="KING OF PENALTIES 13.8";
+        title.text="KING OF PENALTIES 13.10";
         subtitle.text="UNITY 3D  •  ANDROID READY";
         score.text="مرحباً "+KOPSave.Data.playerName+"  |  المستوى "+KOPSave.Data.careerLevel;
         feedback.text="استعد لتحدي ركلات الترجيح";
@@ -262,7 +262,7 @@ public class KOPGame : MonoBehaviour
         keeperReactionDelay=difficulty==0?.34f:difficulty==1?.23f:.13f;
         keeperSpeed=difficulty==0?2.1f:difficulty==1?2.9f:4.0f;
         ResetBall();
-        title.text=matchMode==MatchMode.Quick?"QUICK SHOOTOUT  •  13.8":matchMode==MatchMode.Cup?"PENALTY CUP  •  13.8":"FREE TRAINING  •  13.8";
+        title.text=matchMode==MatchMode.Quick?"QUICK SHOOTOUT  •  13.10":matchMode==MatchMode.Cup?"PENALTY CUP  •  13.10":"FREE TRAINING  •  13.10";
         if(matchMode==MatchMode.Cup) subtitle.text="الجولة "+cupRound+" من 3";
         subtitle.text=matchMode==MatchMode.Training?"تدريب مفتوح – جرّب زوايا مختلفة":"اختر زاوية المرمى باللمس";
         score.text=matchMode==MatchMode.Training?"أهداف التدريب: 0":"أهداف المباراة 0 / 5";

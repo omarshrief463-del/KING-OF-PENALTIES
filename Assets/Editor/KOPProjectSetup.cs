@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.IO;
+using System;
 
 [InitializeOnLoad]
 public static class KOPProjectSetup
@@ -20,14 +21,18 @@ public static class KOPProjectSetup
         {
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             var go=new GameObject("KOP Game Runtime");
-            go.AddComponent<KOPGame>();
+            Type gameType = Type.GetType("KOPGame, Assembly-CSharp");
+            if (gameType != null)
+                go.AddComponent(gameType);
+            else
+                Debug.LogError("KOPGame type was not found in Assembly-CSharp.");
             EditorSceneManager.SaveScene(scene,path);
         }
         var scenes=new EditorBuildSettingsScene[]{new EditorBuildSettingsScene(path,true)};
         EditorBuildSettings.scenes=scenes;
         PlayerSettings.productName="KING OF PENALTIES";
         PlayerSettings.companyName="Original Studio";
-        PlayerSettings.bundleVersion="13.8";
+        PlayerSettings.bundleVersion="13.10";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;

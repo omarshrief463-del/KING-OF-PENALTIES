@@ -1,1 +1,11 @@
-fileFormatVersion: 2\nguid: a19f4c0e6d8b4a9e9b2c7d1f3e5a6b70\nMonoImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n
+fileFormatVersion: 2
+guid: 0847734ca9b64fd0bf7292d6a4377b62
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData:
+  assetBundleName:
+  assetBundleVariant:
